@@ -1,0 +1,172 @@
+{
+  "schema_version": 2,
+  "overview": {
+    "title": "What this scanner can determine",
+    "description": "The scanner inventories cryptographic capabilities visible to an unauthenticated external observer. A successful capability probe is not proof that every client uses that capability, that a cryptographic implementation is secure, or that an organization is policy compliant.",
+    "readiness_note": "A protocol is PQC ready only when its key establishment and authentication paths both have a migration strategy. Hybrid key exchange can reduce harvest-now/decrypt-later exposure today, while certificate and software-signature migration must be managed separately.",
+    "score_note": "The combined TCP TLS readiness score runs from 1 to 5. Level 5 requires completed pure PQC key establishment and a PQC server signature on the same connection, linked PQC certificate evidence, and no detected deprecated TLS or weak cipher exposure. Other protocols have separate evidence, not this score. Scores do not validate trust and are not CVSS or compliance ratings."
+  },
+  "protocols": [
+    {
+      "id": "tls13-kex",
+      "name": "TLS 1.3 key establishment",
+      "coverage": "Active",
+      "readiness": "Hybrid PQC available in current deployments",
+      "capability": "The scanner tests ML-KEM hybrid and pure named groups, including X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, MLKEM512, MLKEM768, and MLKEM1024. It also tests selected classical X25519 and NIST curve groups for context.",
+      "what_it_means": "A named-group probe shows capability, not a completed handshake. The completed-handshake adapter records the final group actually negotiated by the scanner without implying that other clients use it.",
+      "actions": [
+        "Prefer a deployed hybrid ML-KEM group while maintaining tested classical interoperability.",
+        "Measure client offer coverage and confirm load balancers and all backend edges have consistent policy.",
+        "Track standardization and backend support before enabling pure ML-KEM-only policy.",
+        "Retain TLS downgrade and protocol-version controls."
+      ]
+    },
+    {
+      "id": "tls-versions-ciphers",
+      "name": "TLS versions and cipher suites",
+      "coverage": "Active",
+      "readiness": "PQC is independent of symmetric cipher readiness",
+      "capability": "The full audit pins TLS 1.0, 1.1, 1.2, and 1.3 and enumerates ciphers exposed by the local Python/OpenSSL backend. It records selected versions, ciphers, ALPN, errors, and backend limits.",
+      "what_it_means": "Accepting modern AEAD ciphers does not make classical key exchange quantum resistant. Deprecated TLS versions and weak cipher suites increase migration and attack exposure even when a PQC group is available.",
+      "actions": [
+        "Disable TLS 1.0 and 1.1 and remove known weak cipher suites.",
+        "Retain TLS 1.2 only with strong ephemeral key exchange and AEAD where compatibility requires it.",
+        "Prefer TLS 1.3 and use allowlists rather than relying only on library defaults.",
+        "Compare repeated scans across addresses, regions, and CDN/edge configurations."
+      ]
+    },
+    {
+      "id": "tls-authentication",
+      "name": "TLS certificates and authentication",
+      "coverage": "Active presentation evidence",
+      "readiness": "Generally classical today; requires separate migration",
+      "capability": "The scanner parses presented certificates for subject, issuer, validity, SANs, signature OID, public-key OID, key size, named curve, and SHA-256 fingerprint. It does not validate path trust from an external policy perspective.",
+      "what_it_means": "PQC hybrid key exchange protects forward confidentiality, but RSA/ECDSA/EdDSA leaf and chain signatures remain classical. Authentication risk differs from confidentiality and harvest-now/decrypt-later risk.",
+      "actions": [
+        "Inventory certificate roots, intermediates, leaf keys, signing services, and trust stores.",
+        "Plan certificate and signature agility for ML-DSA, SLH-DSA, or standardized hybrid mechanisms when ecosystem support permits.",
+        "Automate rotation and size/latency testing before deploying larger PQC credentials.",
+        "Keep certificate migration separate from KEM rollout and validate clients, mTLS, and relying parties."
+      ]
+    },
+    {
+      "id": "ssh",
+      "name": "SSH negotiation",
+      "coverage": "Active",
+      "readiness": "PQC and hybrid KEX identifiers exist; authentication remains separate",
+      "capability": "SSH advertisements cover all KEXINIT lists. A separate pre-login handshake records the negotiated KEX, presented host-key fingerprint, and verified exchange signature scheme.",
+      "what_it_means": "An advertised PQC KEX is capability only. The handshake checks the signature under the presented key, not host identity or user authentication.",
+      "actions": [
+        "Standardize on an approved hybrid SSH KEX where client/server support permits.",
+        "Inventory host-key formats and signature algorithms separately from KEX.",
+        "Disable obsolete KEX, host-key, cipher, MAC, and compression options.",
+        "Test clients, bastions, automation, HSMs, and key-rotation workflows before rollout."
+      ]
+    },
+    {
+      "id": "pcap",
+      "name": "Passive PCAP and PCAPNG evidence",
+      "coverage": "Offline analysis",
+      "readiness": "Observed or inferred; capture completeness limits confidence",
+      "capability": "The scanner reassembles captured TCP streams and identifies SSH KEXINIT and TLS key-share evidence. It preserves HRR requests separately from final TLS selection and reports capture gaps.",
+      "what_it_means": "Capture evidence can reveal observed client/server behavior, but encrypted TLS 1.3, missing packets, midstream capture, and protocol fragmentation can make conclusions incomplete.",
+      "actions": [
+        "Capture complete handshakes from representative clients and network segments.",
+        "Correlate passive evidence with active capability tests.",
+        "Treat inferred SSH selection and HelloRetryRequest as transitional evidence, not completed negotiation.",
+        "Protect packet captures because they can contain sensitive metadata."
+      ]
+    },
+    {
+      "id": "quic",
+      "name": "QUIC and HTTP/3",
+      "coverage": "Active",
+      "readiness": "Independent of the TCP TLS configuration",
+      "capability": "The scanner negotiates QUIC over UDP with h3 ALPN and records the QUIC version, negotiated TLS group and signature, cipher, and presented certificates. It does not send an HTTP request.",
+      "what_it_means": "QUIC endpoints must be measured independently. Current TLS findings should not be copied to UDP/443.",
+      "actions": [
+        "Compare QUIC negotiation and TLS certificate evidence with approved client offers.",
+        "Test UDP/443 reachability and CDN policy separately from TCP/443.",
+        "Evaluate packet-size and fragmentation impact for larger PQC handshake messages."
+      ]
+    },
+    {
+      "id": "mail-tls",
+      "name": "SMTP, IMAP and POP3 TLS",
+      "coverage": "Active",
+      "readiness": "Each service and mail edge must be tested separately",
+      "capability": "The scanner tests STARTTLS capability and TLS 1.2/1.3 or implicit TLS without login or message delivery.",
+      "what_it_means": "An advertised upgrade is not evidence that TLS completed or that mail will be delivered only over TLS.",
+      "actions": [
+        "Test authorized MX and submission endpoints separately and verify client enforcement policy.",
+        "Deploy hybrid key establishment and track certificate migration independently."
+      ]
+    },
+    {
+      "id": "dnssec",
+      "name": "DNSSEC signing",
+      "coverage": "Active",
+      "readiness": "Separate zone and resolver evidence",
+      "capability": "The scanner reads DNSKEY, DS, and available RRSIG metadata through a recursive resolver and reports signing identifiers.",
+      "what_it_means": "Published algorithm metadata does not independently validate the signature or the chain of trust.",
+      "actions": [
+        "Inventory key, signature and delegation algorithms with your DNS provider.",
+        "Validate delegation, resolver support and rollover before changing production signing policy."
+      ]
+    },
+    {
+      "id": "ipsec-vpn",
+      "name": "IKEv2, IPsec, and VPNs",
+      "coverage": "Active",
+      "readiness": "Externally visible only at protocol-specific stages",
+      "capability": "The scanner sends bounded IKE_SA_INIT proposals for a classical baseline and ML-KEM ADDKE negotiation and records selected transforms and notifications.",
+      "what_it_means": "ADDKE selection does not complete the additional exchanges or prove authenticated VPN protection. The scanner stops before IKE_INTERMEDIATE, IKE_AUTH, and Child-SA.",
+      "actions": [
+        "Use a separately authorized IKEv2 test peer for initial SA capability discovery.",
+        "Coordinate authenticated test accounts for Child-SA and vendor-specific VPN policy validation.",
+        "Inventory PSKs, certificates, HSMs, gateways, clients, and application dependencies in the VPN migration plan."
+      ]
+    }
+  ],
+  "findings": {
+    "tls-legacy": {"title": "Legacy TLS exposure confirmed", "comment": "Review the accepted version or cipher against policy, remove obsolete settings, and retest each affected edge."},
+    "tls-group-probed": {"title": "PQC group probe confirmed", "comment": "The peer requested or selected the tested group. Confirm a completed handshake before treating it as negotiated capability."},
+    "tls-missed-offers": {"title": "PQC group coverage incomplete", "comment": "Retry failed offers before drawing conclusions about unsupported groups."},
+    "tls-versions-observed": {"title": "TLS versions accepted for tested offers", "comment": "Review the recorded versions and ciphers against your policy. Backend limits may prevent testing other offers."},
+    "pqc-handshake-pqc-signature": {"title": "PQC exchange and server signature negotiated", "comment": "Both were observed in the same handshake. Verify the presented chain, trust, and representative client coverage separately."},
+    "pqc-handshake-classical-signature": {"title": "PQC exchange with a classical server signature", "comment": "The negotiated group protects key establishment; plan server authentication migration separately."},
+    "pqc-handshake": {"title": "PQC exchange completed; authentication unclassified", "comment": "Inspect the signature and linked certificates before drawing conclusions about authentication."},
+    "classical-handshake": {"title": "Classical key exchange negotiated", "comment": "This was the outcome for the scanner's offer, not proof that the peer lacks PQC groups."},
+    "group-unknown": {"title": "Handshake completed; group unclassified", "comment": "Check the reported group and backend telemetry before drawing a PQC conclusion."},
+    "client-certificate-requested": {"title": "Server requested a client certificate", "comment": "A request does not prove that client authentication is mandatory. Confirm policy with an authorized representative client."},
+    "quic-h3": {"title": "HTTP/3 ALPN negotiated", "comment": "This confirms QUIC negotiation, not an HTTP transaction. Compare UDP and TCP edge configuration separately."},
+    "transport-groups-differ": {"title": "TCP TLS and QUIC negotiated different groups", "comment": "Both results are for the same host, address, and port. Client offers and scan timing can differ; the result does not by itself prove a configuration mismatch."},
+    "ssh-pqc-completed": {"title": "PQC SSH key exchange completed", "comment": "Review the exchange signature and host-key trust separately. No user authentication was attempted."},
+    "ssh-completed": {"title": "SSH key exchange completed", "comment": "This verifies the signature under the presented key, not host identity or the full set of supported algorithms."},
+    "ssh-pqc-advertised": {"title": "PQC SSH key exchange advertised", "comment": "Run ssh-handshake to verify what the client and server negotiate; an advertisement alone is not completion."},
+    "ssh-no-known-pqc": {"title": "No recognized PQC SSH group advertised", "comment": "Review the exact advertisement and any unknown identifiers before changing host policy."},
+    "mail-tls-completed": {"title": "Mail TLS completed", "comment": "The listed versions completed for the tested offers. This does not establish client enforcement or mail delivery policy."},
+    "mail-upgrade-not-advertised": {"title": "STARTTLS was not advertised", "comment": "Check the service mode, port, and upgrade policy on the tested endpoint before concluding that STARTTLS is unavailable elsewhere."},
+    "mail-upgrade-not-accepted": {"title": "STARTTLS advertised but not accepted", "comment": "Check the upgrade response and service policy; no TLS session was established on that attempt."},
+    "mail-upgrade-tls-failed": {"title": "STARTTLS accepted but TLS did not complete", "comment": "Check protocol-version compatibility and handshake errors rather than treating this as missing STARTTLS support."},
+    "dns-records": {"title": "DNSSEC records observed", "comment": "Review the returned key, delegation, and signature records. The scanner did not independently validate the chain."},
+    "dns-expired-signatures": {"title": "Returned signatures had expired by scan time", "comment": "Check authoritative signatures, resolver caching, and clock accuracy. This is a timestamp check, not chain validation."},
+    "dns-no-data": {"title": "No DNSSEC records returned", "comment": "An empty reply from this resolver does not prove the zone is unsigned. Check delegation and resolver behavior."},
+    "dns-query-errors": {"title": "DNSSEC query coverage incomplete", "comment": "Retry the affected queries before comparing records or making signing-policy changes."},
+    "ike-addke-selected": {"title": "PQC additional exchange selected", "comment": "The peer selected an ADDKE transform in IKE_SA_INIT. The additional exchange, authentication, and tunnel were not completed."},
+    "ike-classical-selected": {"title": "Classical IKEv2 transforms selected", "comment": "Compare the separate ADDKE attempt before assessing PQC capability. This is not established VPN protection."},
+    "ike-notification": {"title": "Peer returned an IKEv2 notification", "comment": "Read the notification in the context of the exact offer; it does not establish the peer's full policy."},
+    "ike-attempt-inconclusive": {"title": "IKEv2 proposal outcome inconclusive", "comment": "Check the per-attempt error before inferring that the peer rejected a transform."},
+    "capture-inferred": {"title": "Selection inferred from the capture", "comment": "This is inferred from negotiation messages, not proof of a completed exchange."},
+    "capture-selected": {"title": "Group selection observed in the capture", "comment": "Selection is not proof of handshake completion or endpoint-wide support."},
+    "capture-requested": {"title": "Group requested in a retry", "comment": "A HelloRetryRequest is not final selection. Look for the subsequent ServerHello."},
+    "capture-incomplete": {"title": "Capture evidence incomplete", "comment": "Collect a complete handshake from a representative client before treating missing evidence as missing capability."},
+    "capture-no-selection": {"title": "No selection confirmed in this session", "comment": "The capture may not show enough of the exchange to draw a stronger conclusion."},
+    "probe-inconclusive": {"title": "Probe inconclusive", "comment": "Inspect the error, verify the endpoint and reachability, and retry before recommending changes."},
+    "no-confirmed-pqc": {"title": "No further conclusion from this scan", "comment": "Review the recorded evidence and probe scope; a lack of confirmation is not proof of absent capability."},
+    "tls-score-ready": {"title": "Pure PQC exchange and linked authentication evidence", "comment": "Validate certificate trust and client coverage under your deployment policy."},
+    "tls-score-transitioning": {"title": "PQC exchange with classical certificate evidence", "comment": "Continue KEX rollout and plan the migration of certificates, signatures, trust stores, and clients separately."},
+    "tls-score-partial": {"title": "PQC exchange capability; authentication readiness unconfirmed", "comment": "Collect linked certificate and server signature evidence before assessing authentication readiness."},
+    "tls-score-classical": {"title": "Only classical key exchange observed in the tested offers", "comment": "Check client and edge support for hybrid ML-KEM and validate deployment on a representative path."}
+  }
+}

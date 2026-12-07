@@ -1,0 +1,12 @@
+# High-traffic public endpoints and CDNs. Network availability and edge
+# configuration can change; these targets are intended for live smoke tests.
+google.com
+cloudflare.com
+www.microsoft.com
+apple.com
+aws.amazon.com
+github.com
+www.mozilla.org
+www.wikipedia.org
+epam.com
+ietf.org

@@ -1,0 +1,31 @@
+# EPAM public HTTPS properties with direct corporate ownership evidence.
+# Product-affiliated and sponsored third-party domains were intentionally excluded.
+#
+# https://www.epam.com/
+epam.com
+www.epam.com
+
+# https://investors.epam.com/overview/default.aspx
+investors.epam.com
+
+# https://careers.epam.com/en/jobs
+careers.epam.com
+
+# https://campus.epam.com/
+campus.epam.com
+
+# https://solutionshub.epam.com/
+solutionshub.epam.com
+
+# https://www.epam.de/impressum
+www.epam.de
+
+# https://careers.epam-poland.pl/
+careers.epam-poland.pl
+
+# https://welcome.epam.in/
+welcome.epam.in
+
+# EPAM's acquired NEORIS corporate property:
+# https://www.epam.com/about/newsroom/press-releases/2024/epam-completes-acquisition-of-neoris
+epamneoris.com

@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-scanner"
+version = "0.1.0"
+description = "External post-quantum cryptography inventory and offline SSH/TLS capture analysis"
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Dmytro Tikhomirov" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Security",
+  "Topic :: System :: Networking :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["ruff>=0.8", "mypy>=1.14"]
+docs = ["mkdocs-material>=9.5"]
+external = ["aioquic>=1.9.3,<2", "asyncssh>=2.24.2,<3", "cryptography>=48.0.1", "dnspython>=2.9,<3"]
+
+[project.scripts]
+pqc-scanner = "pqc_scanner.cli:main"
+pqcscan = "pqc_scanner.cli:pqcscan_main"
+pqcdump = "pqc_scanner.cli:pqcdump_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pqc_scanner = ["py.typed", "data/*.json"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.pqc-scanner.smoke-test]
+targets = [
+  "google.com",
+  "cloudflare.com",
+  "www.microsoft.com",
+  "apple.com",
+  "aws.amazon.com",
+  "github.com",
+  "www.mozilla.org",
+  "www.wikipedia.org",
+  "epam.com",
+  "ietf.org",
+]
+
