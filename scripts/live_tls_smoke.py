@@ -18,9 +18,7 @@ def main() -> int:
     )
     parser.add_argument(
         "targets",
-        nargs="?",
-        default="tests/fixtures/well-known-tls-targets.txt",
-        help="target-list path (default: %(default)s)",
+        help="explicit target-list path; review and authorize every listed endpoint",
     )
     parser.add_argument(
         "--output",
@@ -54,6 +52,8 @@ def main() -> int:
         parser.error(str(exc))
 
     targets = read_target_list(args.targets)
+    if not targets:
+        parser.error("the target list contains no scan targets")
     if args.full_audit:
         scan = scan_external_tls(targets, timeout=args.timeout, workers=args.workers)
     else:

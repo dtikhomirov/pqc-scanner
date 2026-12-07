@@ -354,14 +354,14 @@ curated public target list can vary by time, network, and address.
 
 ```bash
 python scripts/live_tls_smoke.py \
-  tests/fixtures/well-known-tls-targets.txt \
+  authorized-live-targets.txt \
   --output reports/live-tls-results.json \
   --html-output reports/live-tls-report.html
 ```
 
 | Argument or option | Meaning |
 |---|---|
-| `targets` | Optional positional target-list path, default `tests/fixtures/well-known-tls-targets.txt`. |
+| `targets` | Required positional target-list path. Review and explicitly authorize every listed endpoint; the runner intentionally has no public target-list default. |
 | `--output FILE` | Raw JSON destination under `reports/`, default `reports/live-tls-results.json`. Replaces an existing file. |
 | `--html-output FILE` | HTML scorecard destination under `reports/`, default `reports/live-tls-report.html`. Replaces an existing file. |
 | `--timeout SECONDS` | Timeout per operation, default `6`. |

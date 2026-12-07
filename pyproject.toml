@@ -55,17 +55,3 @@ files = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-[tool.pqc-scanner.smoke-test]
-targets = [
-  "google.com",
-  "cloudflare.com",
-  "www.microsoft.com",
-  "apple.com",
-  "aws.amazon.com",
-  "github.com",
-  "www.mozilla.org",
-  "www.wikipedia.org",
-  "epam.com",
-  "ietf.org",
-]
-
