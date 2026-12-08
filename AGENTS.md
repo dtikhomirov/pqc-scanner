@@ -16,8 +16,8 @@ scanner observed, not whether an organization is secure or compliant.
   cross-cutting changes, run the full checks from the repository root:
 
   ```bash
-  ruff format --check src tests scripts
-  ruff check src tests scripts
+  ruff format --check src tests
+  ruff check src tests
   mypy src
   python -m unittest discover -s tests -v
   mkdocs build --strict

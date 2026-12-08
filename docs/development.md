@@ -13,8 +13,8 @@ python -m pip install -e '.[dev,docs,external]'
 ## Validation
 
 ```bash
-ruff format --check src tests scripts
-ruff check src tests scripts
+ruff format --check src tests
+ruff check src tests
 mypy src
 python -m unittest discover -s tests -v
 mkdocs build --strict
@@ -25,7 +25,7 @@ mkdocs build --strict
 ```mermaid
 flowchart LR
     Unit[Unit tests<br/>parsers, registry, reports] --> Integration[Local protocol peers<br/>TLS, SSH, QUIC, mail, DNSSEC and IKEv2]
-    Integration --> Live[Opt-in live smoke tests<br/>real public endpoints]
+    Integration --> Live[Opt-in CLI smoke tests<br/>authorized public endpoints]
     Unit --> Static[ruff and mypy]
     Static --> Package[Wheel and installed CLI]
     Package --> Docs[MkDocs strict build]

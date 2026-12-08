@@ -114,8 +114,8 @@ For development:
 
 ```bash
 python -m pip install -e '.[dev,docs,external]'
-ruff format --check src tests scripts
-ruff check src tests scripts
+ruff format --check src tests
+ruff check src tests
 mypy src
 python -m unittest discover -s tests -v
 mkdocs build --strict
@@ -151,8 +151,6 @@ protocol-specific targets, then combine the active results with `create-report`.
 | `pqc-scanner` or `pqcscan` | The same CLI, with subcommands for active probes, offline captures, and report generation. Use either name in any CLI example. |
 | `pqcdump` | Standalone capture entry point, equivalent to `pqc-scanner dump`; it sends no network traffic. |
 | `import pqc_scanner` | Python APIs for running individual scans or analyzing captures and getting typed results in your own program. |
-| `python scripts/live_tls_smoke.py` | Opt-in repository script for repeating TLS checks over a target list. `--full-audit` selects the combined audit; use the main CLI for per-address control. |
-
 | What you want to learn or do | Command |
 |---|---|
 | Which TLS 1.3 groups a peer responds to, without completing the handshake | `tls-scan` |
@@ -347,31 +345,6 @@ evidence** or **General guidance** at the bottom for more detail. JSON includes
 structured findings alongside the underlying evidence; CSV has one row per
 result.
 
-### Opt-in live TLS smoke runner
-
-Run from the repository root with the package installed. Results from the
-curated public target list can vary by time, network, and address.
-
-```bash
-python scripts/live_tls_smoke.py \
-  authorized-live-targets.txt \
-  --output reports/live-tls-results.json \
-  --html-output reports/live-tls-report.html
-```
-
-| Argument or option | Meaning |
-|---|---|
-| `targets` | Required positional target-list path. Review and explicitly authorize every listed endpoint; the runner intentionally has no public target-list default. |
-| `--output FILE` | Raw JSON destination under `reports/`, default `reports/live-tls-results.json`. Replaces an existing file. |
-| `--html-output FILE` | HTML scorecard destination under `reports/`, default `reports/live-tls-report.html`. Replaces an existing file. |
-| `--timeout SECONDS` | Timeout per operation, default `6`. |
-| `--workers N` | Concurrent targets, default `4`. |
-| `--full-audit` | Run the combined TLS external audit instead of PQC and classical named-group probes alone. |
-| `-h`, `--help` | Show runner help. |
-
-The default smoke scorecard has only named-group evidence. Use `--full-audit`
-for TLS version, cipher, certificate, and completed-handshake evidence.
-Neither mode is a compliance, origin-server, or application assessment.
 <!-- --8<-- [end:cli-reference] -->
 
 ## Readiness scoring

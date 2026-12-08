@@ -103,8 +103,8 @@ first spelling.
 python3.14 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[dev,docs,external]'
-ruff format --check src tests scripts
-ruff check src tests scripts
+ruff format --check src tests
+ruff check src tests
 mypy src
 python -m unittest discover -s tests -v
 mkdocs build --strict

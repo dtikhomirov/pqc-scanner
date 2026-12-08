@@ -10,7 +10,6 @@ functions used by integrations and tests.
 flowchart TB
     subgraph Delivery[Delivery and automation]
         CLI[pqc-scanner / pqcscan / pqcdump]
-        Script[live_tls_smoke.py]
         Library[Python API]
     end
 
